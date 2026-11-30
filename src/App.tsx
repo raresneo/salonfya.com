@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import ReactPixel from 'react-facebook-pixel';
 
 import Nav from './ui/Nav';
@@ -53,6 +53,15 @@ const NotFound: React.FC = () => {
     </section>
   );
 };
+
+/** Linkurile vechi /rochie/celeste-* duc la /rochie/amoureuse-* (redenumire 30 nov). */
+function DressRoute() {
+  const { id = '' } = useParams();
+  // Nume vechi -> Elodie (30 nov): celeste-elodia, celeste-giselle, amoureuse-giselle.
+  if (['celeste-elodia', 'celeste-giselle', 'amoureuse-giselle'].includes(id)) return <Navigate to="/rochie/amoureuse-elodie" replace />;
+  if (id.startsWith('celeste-')) return <Navigate to={`/rochie/amoureuse-${id.slice('celeste-'.length)}`} replace />;
+  return <DressPage />;
+}
 
 export default function App() {
   const location = useLocation();
@@ -130,15 +139,15 @@ export default function App() {
             <Route path="/beverly" element={<CollectionPage slug="beverly" />} />
             <Route path="/aurora" element={<CollectionPage slug="aurora" />} />
             <Route path="/noblesse" element={<CollectionPage slug="noblesse" />} />
-            <Route path="/celeste" element={<CollectionPage slug="celeste" />} />
+            <Route path="/amoureuse" element={<CollectionPage slug="amoureuse" />} />
+            {/* Celeste -> Amoureuse (30 nov, cererea lui Rares). Linkurile vechi rămân funcționale. */}
+            <Route path="/celeste" element={<Navigate to="/amoureuse" replace />} />
             <Route path="/colectia/:slug" element={<CollectionPage />} />
             {/* Revenire Aurora 15 nov (aprobat de Rares la 12:33): ANABELLE->CARA, ANNA->EMMA, DIANA->MEGAN. Linkurile folosite pe 14 nov rămân funcționale. */}
             <Route path="/rochie/aurora-anabelle" element={<Navigate to="/rochie/aurora-cara" replace />} />
-            {/* Elodia -> Giselle (alegerea lui Rares, 24 nov). Linkul vechi rămâne funcțional. */}
-            <Route path="/rochie/celeste-elodia" element={<Navigate to="/rochie/celeste-giselle" replace />} />
             <Route path="/rochie/aurora-anna" element={<Navigate to="/rochie/aurora-emma" replace />} />
             <Route path="/rochie/aurora-diana" element={<Navigate to="/rochie/aurora-megan" replace />} />
-            <Route path="/rochie/:id" element={<DressPage />} />
+            <Route path="/rochie/:id" element={<DressRoute />} />
             <Route path="/atelier" element={<Atelier />} />
             <Route path="/despre-noi" element={<Atelier />} />
             <Route path="/programare" element={<Programare />} />

@@ -189,7 +189,7 @@ test('sitemap.xml lists exactly real indexable routes and all 98 active models',
   const xml = read('../public/sitemap.xml');
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const expected = ['/', '/colectii', '/imperial', '/anna', '/mayra', '/beverly', '/aurora', '/noblesse', '/celeste', '/atelier', '/programare',
+  const expected = ['/', '/colectii', '/imperial', '/anna', '/mayra', '/beverly', '/aurora', '/noblesse', '/amoureuse', '/atelier', '/programare',
     ...LOCAL_CATALOG.map((d) => `/rochie/${encodeURIComponent(d.id)}`)].map(seo.canonicalUrl);
   assert.deepEqual([...locs].sort(), [...expected].sort());
   assert.equal(locs.length, 109);
