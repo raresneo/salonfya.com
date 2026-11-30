@@ -607,11 +607,11 @@ export const NOBLESSE_SEEDS = [
 ];
 
 
-// Colecția nouă (provizoriu "Celeste"): 20 rochii, o singură fotografie reală fiecare. Prețuri din PDF-ul completat (pret_mare = din fabrică, pret_mic = sample în promoție).
-export const CELESTE_SEEDS = [
+// Colecția nouă ("Amoureuse"): 20 rochii, o singură fotografie reală fiecare. Prețuri din PDF-ul completat (pret_mare = din fabrică, pret_mic = sample în promoție).
+export const AMOUREUSE_SEEDS = [
   {
     "name": "Amarant",
-    "description": "Amarant, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Amarant, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 4700,
     "fullPrice": 8900,
     "images": [
@@ -623,7 +623,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Astoria",
-    "description": "Astoria, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Astoria, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 6700,
     "fullPrice": 11700,
     "images": [
@@ -635,7 +635,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Odette",
-    "description": "Odette, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Odette, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 6400,
     "fullPrice": 8700,
     "images": [
@@ -647,7 +647,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Belora",
-    "description": "Belora, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Belora, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 6300,
     "fullPrice": 8900,
     "images": [
@@ -659,7 +659,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Bridjit",
-    "description": "Bridjit, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Bridjit, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5200,
     "fullPrice": 6700,
     "images": [
@@ -671,7 +671,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Caroline",
-    "description": "Caroline, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Caroline, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5300,
     "fullPrice": 6900,
     "images": [
@@ -683,7 +683,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Casia",
-    "description": "Casia, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Casia, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 6400,
     "fullPrice": 8900,
     "images": [
@@ -695,7 +695,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Clemence",
-    "description": "Clemence, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Clemence, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 11700,
     "images": [
@@ -707,7 +707,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Colette",
-    "description": "Colette, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Colette, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 8700,
     "images": [
@@ -719,7 +719,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Giselle",
-    "description": "Giselle, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Giselle, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 8700,
     "images": [
@@ -731,7 +731,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Emilia",
-    "description": "Emilia, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Emilia, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 8700,
     "images": [
@@ -743,7 +743,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Fiora",
-    "description": "Fiora, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Fiora, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 9700,
     "images": [
@@ -755,7 +755,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Josephine",
-    "description": "Josephine, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Josephine, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 4700,
     "fullPrice": 8700,
     "images": [
@@ -767,7 +767,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Josephine Corset",
-    "description": "Josephine Corset, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Josephine Corset, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 6700,
     "fullPrice": 12000,
     "images": [
@@ -779,7 +779,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Juliette",
-    "description": "Juliette, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Juliette, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 7700,
     "fullPrice": 12000,
     "images": [
@@ -791,7 +791,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Selene",
-    "description": "Selene, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Selene, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 8900,
     "images": [
@@ -803,7 +803,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Marlen",
-    "description": "Marlen, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Marlen, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 6700,
     "fullPrice": 8700,
     "images": [
@@ -815,7 +815,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Manetti",
-    "description": "Manetti, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Manetti, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 8700,
     "images": [
@@ -827,7 +827,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Sabrina",
-    "description": "Sabrina, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Sabrina, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 11700,
     "images": [
@@ -839,7 +839,7 @@ export const CELESTE_SEEDS = [
   },
   {
     "name": "Siena",
-    "description": "Siena, din colecția Celeste a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "description": "Siena, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 6700,
     "fullPrice": 12000,
     "images": [
