@@ -57,6 +57,8 @@ const NotFound: React.FC = () => {
 /** Linkurile vechi /rochie/celeste-* duc la /rochie/amoureuse-* (redenumire 30 nov). */
 function DressRoute() {
   const { id = '' } = useParams();
+  // Nume vechi -> Elodie (30 nov): celeste-elodia, celeste-giselle, amoureuse-giselle.
+  if (['celeste-elodia', 'celeste-giselle', 'amoureuse-giselle'].includes(id)) return <Navigate to="/rochie/amoureuse-elodie" replace />;
   if (id.startsWith('celeste-')) return <Navigate to={`/rochie/amoureuse-${id.slice('celeste-'.length)}`} replace />;
   return <DressPage />;
 }
@@ -143,8 +145,6 @@ export default function App() {
             <Route path="/colectia/:slug" element={<CollectionPage />} />
             {/* Revenire Aurora 15 nov (aprobat de Rares la 12:33): ANABELLE->CARA, ANNA->EMMA, DIANA->MEGAN. Linkurile folosite pe 14 nov rămân funcționale. */}
             <Route path="/rochie/aurora-anabelle" element={<Navigate to="/rochie/aurora-cara" replace />} />
-            {/* Elodia -> Giselle (alegerea lui Rares, 24 nov). Linkul vechi rămâne funcțional. */}
-            <Route path="/rochie/celeste-elodia" element={<Navigate to="/rochie/amoureuse-giselle" replace />} />
             <Route path="/rochie/aurora-anna" element={<Navigate to="/rochie/aurora-emma" replace />} />
             <Route path="/rochie/aurora-diana" element={<Navigate to="/rochie/aurora-megan" replace />} />
             <Route path="/rochie/:id" element={<DressRoute />} />

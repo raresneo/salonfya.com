@@ -718,8 +718,8 @@ export const AMOUREUSE_SEEDS = [
     ]
   },
   {
-    "name": "Giselle",
-    "description": "Giselle, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
+    "name": "Elodie",
+    "description": "Elodie, din colecția Amoureuse a Salonului FYA. Pentru detalii despre model și programarea unei probe, contactează atelierul.",
     "price": 5700,
     "fullPrice": 8700,
     "images": [
