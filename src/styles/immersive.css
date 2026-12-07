@@ -86,9 +86,70 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
   opacity: calc(1 - var(--fx-hero, 0) * 1.25);
 }
 
-/* Voalul 3D: între imagine și text, nu primește niciodată clickuri. */
+/* Voalul 3D: între imagine și text, nu primește niciodată clickuri.
+   Doar sub 980px, vezi secțiunea de mai jos. */
 .hero-veil { position: absolute; inset: 0; pointer-events: none; }
 .hero-veil canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- hero pe desktop: fără bandă, fundal deschis în jurul chipului ----------
+   Runda 2, 7 dec (Rareș): pe desktop se vedea o bandă verticală în spatele
+   chipului, iar fundalul din jurul lui era întunecat. De la 980px în sus:
+
+   1. Voalul 3D nu mai apare. Era un plan semitransparent, înclinat, care
+      trecea exact prin zona chipului și se citea ca o bandă. immersive.ts nu
+      îl mai încarcă la lățimea asta; regula de aici acoperă redimensionarea.
+
+   2. Gradientul de peste imagine nu mai întunecă partea de sus și mijlocul
+      (era .50 sus, apoi .12 până la .28 pe mijloc). Rămâne doar fâșia din
+      dreptul meniului, ca linkurile din header să se citească, și o coborâre
+      spre marginea de jos.
+
+   3. Fondul din spatele textului nu mai e o bandă pe toată lățimea, pornită
+      de deasupra primului rând. Pe laptop textul ocupă cam 60% din înălțime,
+      deci banda acoperea aproape tot cadrul. Acum:
+      - pe toată lățimea începe abia de la al doilea rând al titlului, cel lat;
+      - în spatele etichetei și al primului rând de titlu stă doar în stânga,
+        cât textul, și se stinge spre centru.
+      Sub text opacitatea rămâne .80, peste pragul de .78 din temă, deci
+      textul se citește la fel și peste un cadru alb.
+
+   Geometria e legată de h1, în `em`-ul lui: 1em e înălțimea primului rând
+   (line-height 1), deci al doilea rând începe la 1em oricum s-ar rupe.
+   36px = eticheta (.75rem x 1.65) plus marginea de 16px dintre ea și titlu.
+   5.6em acoperă primul rând de titlu și eticheta, cu rezervă.
+   Straturile au alfa până la 1 și opacitatea e pe element: unde se suprapun
+   nu trec de .80 și nu apare nicio cusătură. */
+
+@media (min-width: 980px) {
+  .hero-veil { display: none; }
+
+  .hero-media::after {
+    background: linear-gradient(180deg,
+      oklch(19% 0.045 345 / .50) 0px,
+      oklch(19% 0.045 345 / 0) 112px,
+      oklch(19% 0.045 345 / 0) 55%,
+      oklch(19% 0.045 345 / .60) 100%);
+  }
+
+  /* Banda din temă e înlocuită de fondul legat de titlu. */
+  .hero-in::before { content: none; }
+  .hero h1 { position: relative; }
+  .hero h1::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    top: -132px; bottom: -100vh;
+    left: calc(var(--gut) * -1); right: calc(var(--gut) * -1);
+    opacity: .8;
+    background:
+      linear-gradient(180deg,
+        oklch(19% 0.045 345 / 0) calc(36px + 1em),
+        oklch(19% 0.045 345) calc(132px + 1em)),
+      linear-gradient(90deg,
+        oklch(19% 0.045 345) calc(var(--gut) + 5.6em),
+        oklch(19% 0.045 345 / 0) calc(var(--gut) + 5.6em + 14vw));
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 96px);
+    mask-image: linear-gradient(180deg, transparent 0, #000 96px);
+  }
+}
 
 /* Hero-urile interne: același zoom lent, ancorat tot de marginea de sus, ca
    să nu taie nimic deasupra. Cadrajul lor (object-position) rămâne cel din

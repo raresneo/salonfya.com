@@ -9,7 +9,7 @@
  * - hero: imaginea se adâncește (zoom + parallax), textul urcă și se stinge
  * - coperți și cadre editoriale: parallax și zoom lent în ramă
  * - numele colecției iese de sub imagine când cardul intră în ecran
- * - voal 3D (Three.js), încărcat după `load`, doar pe dispozitive capabile
+ * - voal 3D (Three.js), încărcat după `load`, doar sub 980px și pe dispozitive capabile
  */
 import { useEffect, useRef } from 'react';
 import { scroll } from 'framer-motion';
@@ -95,6 +95,9 @@ const enhanceEmerge = (meta: HTMLElement): Cleanup => {
 
 /** 3D doar unde are sens: WebGL2, fără Save-Data, fără rețea lentă, fără dispozitiv slab. */
 const canRunVeil = (): boolean => {
+  // Pe desktop voalul trecea ca o bandă prin zona chipului (runda 2, 7 dec):
+  // de la 980px în sus nu îl mai încărcăm deloc, nici Three.js.
+  if (window.matchMedia('(min-width: 980px)').matches) return false;
   if (!('WebGL2RenderingContext' in window)) return false;
   const nav = navigator as any;
   const connection = nav.connection;
