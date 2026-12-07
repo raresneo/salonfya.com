@@ -12,7 +12,7 @@
  * - voal 3D (Three.js), încărcat după `load`, doar pe dispozitive capabile
  */
 import { useEffect, useRef } from 'react';
-import { inView, scroll } from 'framer-motion';
+import { scroll } from 'framer-motion';
 
 import { readReducedMotion } from './reducedMotion';
 
@@ -70,18 +70,21 @@ const enhanceParallax = (frame: HTMLElement): Cleanup => {
 };
 
 const enhanceEmerge = (meta: HTMLElement): Cleanup => {
+  const card = meta.parentElement || meta;
   meta.classList.add('fx-emerge');
   const show = () => meta.classList.add('is-out');
-  const stop = inView(
-    meta,
-    () => {
-      show();
+  // Pornim când marginea de jos a cardului a urcat în ecran, măsurat din scroll.
+  // Nu folosim un IntersectionObserver pe text: e mascat complet cu clip-path,
+  // iar Chrome nu raportează ca vizibil un element tăiat în întregime.
+  const stop = scroll(
+    (progress: number, info: any) => {
+      if (clamp01(info?.y?.progress ?? progress) > 0.04) show();
     },
-    { amount: 0.2 }
+    { target: card, offset: ['end end', 'end start'] } as any
   );
-  // Plasă de siguranță: textul nu rămâne ascuns dacă observerul nu raportează.
+  // Plasă de siguranță: textul nu rămâne ascuns dacă măsurarea nu pornește.
   const safety = window.setTimeout(() => {
-    if (meta.getBoundingClientRect().top < window.innerHeight) show();
+    if (card.getBoundingClientRect().bottom < window.innerHeight) show();
   }, 4000);
   return () => {
     stop();
