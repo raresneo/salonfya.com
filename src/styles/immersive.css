@@ -48,19 +48,37 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
   transform: none;
 }
 
-/* ---------- hero: adâncime la scroll + zoom lent ---------- */
+/* ---------- hero: cadraj pe chip, adâncime la scroll, zoom lent ----------
+   Corecție 7 dec (Rareș): pe desktop se vedea doar rochia, fără chip.
+
+   Cadraj. Când sursa din hero (video sau poster) e mai înaltă decât hero-ul,
+   cum e un cadru portret pe un ecran lat, `object-fit: cover` arată doar o
+   fâșie din înălțimea ei. Centrată, fâșia cade pe talie și fustă. O ancorăm
+   de marginea de sus: nimic de deasupra capului nu mai poate fi tăiat, pe
+   orice lățime de ecran, pentru fiecare cadru din video și pentru poster.
+   `--fx-focus` e punctul de cadraj (orizontală, verticală), de reglat aici.
+
+   Zoom și parallax. Ambele scalează din marginea de sus, nu din centru, deci
+   imaginea crește doar în jos și în lateral, niciodată peste cap. Zoomul de
+   la încărcare pornea de la 1.10 din centru și tăia 5% din partea de sus;
+   acum pornește de la 1.05. Amplitudinile la scroll sunt și ele reduse. */
 
 @keyframes fx-kb {
-  from { transform: scale(1.1); }
+  from { transform: scale(1.05); }
   to { transform: scale(1); }
 }
 
 .hero-media {
-  transform: translate3d(0, calc(var(--fx-hero, 0) * 12%), 0) scale(calc(1 + var(--fx-hero, 0) * 0.12));
-  transform-origin: 50% 35%;
+  --fx-focus: 50% 0%;
+  transform: translate3d(0, calc(var(--fx-hero, 0) * 8%), 0) scale(calc(1 + var(--fx-hero, 0) * 0.06));
+  transform-origin: 50% 0%;
   will-change: transform;
 }
-.hero-media video, .hero-media img { animation: fx-kb 20s cubic-bezier(.16, .6, .3, 1) both; }
+.hero-media video, .hero-media img {
+  object-position: var(--fx-focus);
+  transform-origin: 50% 0%;
+  animation: fx-kb 20s cubic-bezier(.16, .6, .3, 1) both;
+}
 
 /* Textul urcă mai repede decât imaginea și se stinge: pare că se desprinde din cadru. */
 .hero-in {
@@ -72,8 +90,11 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
 .hero-veil { position: absolute; inset: 0; pointer-events: none; }
 .hero-veil canvas { display: block; width: 100%; height: 100%; }
 
-/* Hero-urile interne: același zoom lent pe imaginea existentă. */
+/* Hero-urile interne: același zoom lent, ancorat tot de marginea de sus, ca
+   să nu taie nimic deasupra. Cadrajul lor (object-position) rămâne cel din
+   producție. */
 .phero-media img, .phero-media video {
+  transform-origin: 50% 0%;
   animation: img-in .5s var(--e-out) both, fx-kb 18s cubic-bezier(.16, .6, .3, 1) both;
 }
 
@@ -116,7 +137,8 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
 }
 main.page-in { animation: fx-page-in .45s ease-out backwards; }
 
-/* ---------- reduced motion ---------- */
+/* ---------- reduced motion ----------
+   Cadrajul din hero (object-position) rămâne și aici: nu e mișcare. */
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal], [data-reveal="wipe"], h2[data-reveal], .manifest-state[data-reveal] {
