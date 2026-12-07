@@ -9,7 +9,7 @@
  * exact ca fără el.
  *
  * - intro: doar pe `/`, doar la prima vizită, vezi `primeIntro`
- * - hero: imaginea se adâncește (zoom + parallax), textul urcă și se stinge
+ * - hero, la scroll: doar o mișcare ușoară de cameră (imaginea se apropie puțin, textul urcă puțin)
  * - coperți și cadre editoriale: parallax și zoom lent în ramă
  * - numele colecției iese de sub imagine când cardul intră în ecran
  */
