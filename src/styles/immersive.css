@@ -1,0 +1,121 @@
+/* ============================================================
+   SALON FYA · strat imersiv (aprobat de Rareș pe 7 dec 2026)
+   Peste tema 2026: mișcare cinematică la scroll, zoom lent, parallax
+   și locul voalului 3D din hero. Fără fonturi, imagini sau texte noi.
+
+   Importat din App.tsx, deci ajunge după mobile-fixes.css. Nu atinge
+   nimic din ce corectează acel fișier.
+
+   Variabilele --fx-* sunt scrise de src/lib/immersive.ts cu framer-motion.
+   Fără ele (reduced motion, JS oprit), valorile de mai jos sunt cele de
+   repaus și pagina arată ca înainte.
+   ============================================================ */
+
+/* ---------- reveal: mai amplu ---------- */
+
+[data-reveal] {
+  transform: translate3d(0, 28px, 0);
+  transition: opacity .9s var(--e-out), transform 1.05s var(--e-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Imaginile se descoperă de sus în jos. Insetul negativ lasă loc
+   conturului de focus al linkului din interior. */
+[data-reveal="wipe"] {
+  opacity: 1; transform: none;
+  clip-path: inset(-8px -8px 100% -8px);
+  transition: clip-path 1.2s var(--e-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+[data-reveal="wipe"].is-in { clip-path: inset(-8px -8px -8px -8px); opacity: 1; }
+
+/* Titlurile urcă dintr-o mască, în loc să apară prin fade. */
+h2[data-reveal], .manifest-state[data-reveal] {
+  opacity: 1;
+  clip-path: inset(0 -4% 100% -4%);
+  transform: translate3d(0, 100%, 0);
+  transition: clip-path 1.1s var(--e-out), transform 1.1s var(--e-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
+  clip-path: inset(-12% -4% -12% -4%);
+  transform: none;
+}
+
+/* ---------- hero: adâncime la scroll + zoom lent ---------- */
+
+@keyframes fx-kb {
+  from { transform: scale(1.1); }
+  to { transform: scale(1); }
+}
+
+.hero-media {
+  transform: translate3d(0, calc(var(--fx-hero, 0) * 12%), 0) scale(calc(1 + var(--fx-hero, 0) * 0.12));
+  transform-origin: 50% 35%;
+  will-change: transform;
+}
+.hero-media video, .hero-media img { animation: fx-kb 20s cubic-bezier(.16, .6, .3, 1) both; }
+
+/* Textul urcă mai repede decât imaginea și se stinge: pare că se desprinde din cadru. */
+.hero-in {
+  transform: translate3d(0, calc(var(--fx-hero, 0) * -22%), 0);
+  opacity: calc(1 - var(--fx-hero, 0) * 1.25);
+}
+
+/* Voalul 3D: între imagine și text, nu primește niciodată clickuri. */
+.hero-veil { position: absolute; inset: 0; pointer-events: none; }
+.hero-veil canvas { display: block; width: 100%; height: 100%; }
+
+/* Hero-urile interne: același zoom lent pe imaginea existentă. */
+.phero-media img, .phero-media video {
+  animation: img-in .5s var(--e-out) both, fx-kb 18s cubic-bezier(.16, .6, .3, 1) both;
+}
+
+/* ---------- parallax + zoom lent în ramă ----------
+   --fx-p merge de la 0 (rama intră de jos) la 1 (iese sus). Scara minimă
+   1.08 acoperă deplasarea de 4%, deci marginile ramei nu se văd niciodată. */
+
+.fx-par img {
+  transform: translate3d(0, calc((var(--fx-p, .5) - .5) * 8%), 0) scale(calc(1.14 - var(--fx-p, .5) * .06));
+  transition: none;
+  will-change: transform;
+}
+/* Hoverul coperților rămâne, pe proprietatea `scale`, ca să nu anuleze parallaxul. */
+.item-frame.fx-par img { transition: scale 1.4s var(--e-out); }
+.item:hover .item-frame.fx-par img {
+  transform: translate3d(0, calc((var(--fx-p, .5) - .5) * 8%), 0) scale(calc(1.14 - var(--fx-p, .5) * .06));
+  scale: 1.045;
+}
+
+/* ---------- text care iese din imagine ----------
+   Numele colecției stă ascuns sub marginea de jos a copertei și coboară
+   din ea. Deplasarea și masca au aceeași durată, deci textul nu calcă
+   niciodată peste imagine. Ascunderea e instantă, doar ieșirea e animată. */
+
+.fx-emerge { clip-path: inset(100% 0 0 0); transform: translate3d(0, -100%, 0); }
+.fx-emerge.is-out {
+  clip-path: inset(0 0 0 0); transform: none;
+  transition: clip-path 1.1s var(--e-out) .2s, transform 1.1s var(--e-out) .2s;
+}
+
+/* ---------- tranziție între pagini ----------
+   `backwards`, nu `both`: după animație <main> nu mai are context de
+   stivuire, altfel lightboxul ar ajunge sub nav. */
+
+@keyframes fx-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+main.page-in { animation: fx-page-in .45s ease-out backwards; }
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal="wipe"], h2[data-reveal], .manifest-state[data-reveal] {
+    opacity: 1; transform: none; clip-path: none;
+  }
+  .hero-media, .hero-in { transform: none; opacity: 1; }
+  .hero-media video, .hero-media img, .phero-media img, .phero-media video { animation: none; }
+  .hero-veil { display: none; }
+  main.page-in { animation: none; }
+}
