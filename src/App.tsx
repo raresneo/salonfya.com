@@ -4,14 +4,23 @@ import ReactPixel from 'react-facebook-pixel';
 
 import Nav from './ui/Nav';
 import Footer from './ui/Footer';
+// Homepage-ul e importat direct: e pagina de intrare, iar un chunk separat
+// însemna un drum în plus până la hero.
+import Homepage from './pages/Homepage';
 import { useScrollFx } from './lib/motion';
+import { useImmersive } from './lib/immersive';
 import { useWishlist } from './lib/useWishlist';
 import { hasDarkHero } from './lib/routes';
 import { applySeo, notFoundSeo, staticRouteSeo, useSeo } from './lib/seo';
 import { COLLECTIONS } from './data/catalog';
 import { SALON } from './data/salon';
 
-const Homepage = lazy(() => import('./pages/Homepage'));
+// CSS încărcat după cel din index.tsx, unde mobile-fixes.css rămâne ultimul import.
+// Stratul imersiv, apoi resetul Tailwind ca fișier (înainte venea din scriptul CDN,
+// care își adăuga stilul la finalul <head>, deci tot după CSS-ul aplicației).
+import './styles/immersive.css';
+import './styles/tailwind-preflight.css';
+
 const CollectionPage = lazy(() => import('./pages/CollectionPage'));
 const CollectionsIndex = lazy(() => import('./pages/CollectionsIndex'));
 const DressPage = lazy(() => import('./pages/DressPage'));
@@ -67,6 +76,10 @@ export default function App() {
   const location = useLocation();
   const { solid, progressRef } = useScrollFx(location.pathname);
   const wishlist = useWishlist();
+  const isAdmin = location.pathname.startsWith('/admin');
+
+  // Animații la scroll și voalul 3D din hero, peste markup-ul existent.
+  useImmersive(location.pathname);
 
   useEffect(() => {
     // Instant: clasa scroll-smooth din index.html făcea fiecare navigare să
@@ -80,7 +93,7 @@ export default function App() {
     if (meta) applySeo(meta);
   }, [location.pathname]);
 
-  // Fără preloader: pagina apare imediat, `ready` pornește doar intrarea scurtă a titlului.
+  // Fără ecran de încărcare: pagina apare imediat, `ready` pornește doar intrarea scurtă a titlului.
   useEffect(() => {
     const frame = requestAnimationFrame(() => document.body.classList.add('ready'));
     return () => cancelAnimationFrame(frame);
@@ -90,6 +103,18 @@ export default function App() {
     ReactPixel.init(PIXEL_ID, undefined, { autoConfig: true, debug: false });
     ReactPixel.pageView();
   }, [location.pathname]);
+
+  // /admin e singura pagină care folosește clase utilitare Tailwind. Scriptul CDN
+  // se încarcă doar acolo, ca să nu mai blocheze randarea paginilor publice.
+  useEffect(() => {
+    if (!isAdmin || document.querySelector('script[data-fya-tailwind]')) return;
+    const script = document.createElement('script');
+    script.src = 'https://cdn.tailwindcss.com';
+    script.setAttribute('data-fya-tailwind', '');
+    // CDN-ul generează stiluri la prima mutație observată; o provocăm după încărcare.
+    script.onload = () => document.documentElement.classList.add('tw-ready');
+    document.head.appendChild(script);
+  }, [isAdmin]);
 
   // Reținem sursa campaniei o singură dată, ca s-o putem trimite cu programarea.
   useEffect(() => {
@@ -115,7 +140,6 @@ export default function App() {
     }
   }, []);
 
-  const isAdmin = location.pathname.startsWith('/admin');
   const forceInk = !hasDarkHero(location.pathname, COLLECTION_SLUGS);
 
   return (
