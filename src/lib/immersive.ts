@@ -1,15 +1,17 @@
 /**
- * Stratul imersiv: animații legate de scroll (framer-motion) și voalul 3D din hero.
+ * Stratul imersiv: introul de la prima vizită și animațiile legate de scroll
+ * (framer-motion). Fără 3D: voalul Three.js a fost scos pe 7 dec, la cererea
+ * lui Rareș.
  *
  * Rulează din App ca un „enhancer” peste DOM-ul deja randat, pe selectori
  * existenți. Paginile nu își schimbă markup-ul și nici textele: dacă acest
  * modul nu pornește (reduced motion, eroare, browser vechi), site-ul arată
  * exact ca fără el.
  *
- * - hero: imaginea se adâncește (zoom + parallax), textul urcă și se stinge
+ * - intro: doar pe `/`, doar la prima vizită, vezi `primeIntro`
+ * - hero, la scroll: doar o mișcare ușoară de cameră (imaginea se apropie puțin, textul urcă puțin)
  * - coperți și cadre editoriale: parallax și zoom lent în ramă
  * - numele colecției iese de sub imagine când cardul intră în ecran
- * - voal 3D (Three.js), încărcat după `load`, doar sub 980px și pe dispozitive capabile
  */
 import { useEffect, useRef } from 'react';
 import { scroll } from 'framer-motion';
@@ -20,6 +22,41 @@ type Cleanup = () => void;
 
 const PARALLAX = '.coll-grid .item-frame, .atelier-pin figure, .strip figure';
 const EMERGE = '.coll-grid .item-meta';
+
+/** Clasa de pe <html> care pornește introul din immersive.css. */
+const INTRO_CLASS = 'fx-intro';
+/** Reținem că introul a fost văzut, ca să nu se repete la vizitele următoare. */
+const INTRO_KEY = 'fya_intro_seen';
+
+/**
+ * Introul cinematic rulează o singură dată pe dispozitiv, doar când intrarea
+ * se face pe homepage. Nu e un ecran de încărcare și nu blochează nimic: e
+ * chiar hero-ul, care se deschide. Toată mișcarea e în CSS; aici doar decidem
+ * dacă pornește.
+ *
+ * Decizia se ia la încărcarea modulului, înainte ca React să randeze hero-ul,
+ * ca primul cadru pictat să fie deja cel de start. Altfel hero-ul ar apărea
+ * întreg o clipă și abia apoi s-ar închide.
+ *
+ * Nu pornește: la reduced motion, pe altă pagină decât `/`, la o vizită
+ * repetată, sau dacă browserul nu ne lasă să ținem minte (altfel ar rula la
+ * fiecare încărcare). `?intro=1` îl forțează, pentru verificare.
+ */
+const primeIntro = (): void => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  try {
+    if (window.location.pathname !== '/') return;
+    if (readReducedMotion()) return;
+    const forced = /[?&]intro=1(&|$)/.test(window.location.search);
+    if (!forced && window.localStorage.getItem(INTRO_KEY)) return;
+    window.localStorage.setItem(INTRO_KEY, '1');
+    document.documentElement.classList.add(INTRO_CLASS);
+  } catch {
+    // fără acces la localStorage: fără intro
+  }
+};
+
+primeIntro();
 
 const noop: Cleanup = () => {};
 
@@ -93,75 +130,19 @@ const enhanceEmerge = (meta: HTMLElement): Cleanup => {
   };
 };
 
-/** 3D doar unde are sens: WebGL2, fără Save-Data, fără rețea lentă, fără dispozitiv slab. */
-const canRunVeil = (): boolean => {
-  // Pe desktop voalul trecea ca o bandă prin zona chipului (runda 2, 7 dec):
-  // de la 980px în sus nu îl mai încărcăm deloc, nici Three.js.
-  if (window.matchMedia('(min-width: 980px)').matches) return false;
-  if (!('WebGL2RenderingContext' in window)) return false;
-  const nav = navigator as any;
-  const connection = nav.connection;
-  if (connection && (connection.saveData || /(^|-)(2g|3g)$/.test(String(connection.effectiveType || '')))) return false;
-  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) return false;
-  if (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency < 4) return false;
-  return true;
-};
-
-const enhanceVeil = (hero: HTMLElement): Cleanup => {
-  const anchor = hero.querySelector('.hero-in');
-  if (!anchor || anchor.parentElement !== hero || !canRunVeil()) return noop;
-
-  let cancelled = false;
-  let dispose: Cleanup | undefined;
-  let host: HTMLDivElement | undefined;
-  let timer = 0;
-  let idle = 0;
-
-  const boot = () => {
-    if (cancelled || !hero.isConnected) return;
-    import('../ui/heroVeilScene')
-      .then(({ mountVeil }) => {
-        if (cancelled || !hero.isConnected || anchor.parentElement !== hero) return;
-        host = document.createElement('div');
-        host.className = 'hero-veil';
-        host.setAttribute('aria-hidden', 'true');
-        // Între imagine și text: voalul nu acoperă niciodată titlul sau butoanele.
-        hero.insertBefore(host, anchor);
-        dispose = mountVeil(host);
-      })
-      .catch(() => {
-        // fără 3D pagina rămâne completă
-      });
-  };
-
-  // După `load` și într-un moment liber, ca să nu concureze cu LCP sau cu video-ul.
-  const queue = () => {
-    timer = window.setTimeout(() => {
-      const ric = (window as any).requestIdleCallback;
-      if (typeof ric === 'function') idle = ric(boot, { timeout: 2500 });
-      else boot();
-    }, 800);
-  };
-
-  if (document.readyState === 'complete') queue();
-  else window.addEventListener('load', queue, { once: true });
-
-  return () => {
-    cancelled = true;
-    window.removeEventListener('load', queue);
-    if (timer) window.clearTimeout(timer);
-    if (idle && typeof (window as any).cancelIdleCallback === 'function') (window as any).cancelIdleCallback(idle);
-    if (dispose) dispose();
-    if (host) host.remove();
-  };
-};
-
 /**
  * Atașează efectele pentru ruta curentă și le desface la schimbarea ei.
  * Paginile lazy apar după primul render, deci urmărim inserările din <main>.
  */
 export const useImmersive = (routeKey: string): void => {
   const firstRoute = useRef(true);
+
+  // Introul aparține primei afișări a homepage-ului. Clasa rămâne cât hero-ul
+  // e pe ecran (scoasă mai devreme, ar reporni zoomul lent și imaginea ar
+  // sări) și dispare la prima navigare, deci întoarcerea pe `/` nu îl repetă.
+  useEffect(() => {
+    if (routeKey !== '/') document.documentElement.classList.remove(INTRO_CLASS);
+  }, [routeKey]);
 
   // Tranziție scurtă între pagini; nu la prima încărcare, ca să nu atingă LCP.
   useEffect(() => {
@@ -202,7 +183,6 @@ export const useImmersive = (routeKey: string): void => {
       if (hero && !seen.has(hero)) {
         seen.add(hero);
         cleanups.push(safe(() => enhanceHero(hero)));
-        cleanups.push(safe(() => enhanceVeil(hero)));
       }
 
       main.querySelectorAll<HTMLElement>(PARALLAX).forEach((node) => {

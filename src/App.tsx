@@ -78,7 +78,7 @@ export default function App() {
   const wishlist = useWishlist();
   const isAdmin = location.pathname.startsWith('/admin');
 
-  // Animații la scroll și voalul 3D din hero, peste markup-ul existent.
+  // Introul de la prima vizită și animațiile la scroll, peste markup-ul existent.
   useImmersive(location.pathname);
 
   useEffect(() => {
