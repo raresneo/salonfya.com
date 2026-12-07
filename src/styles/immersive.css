@@ -1,7 +1,8 @@
 /* ============================================================
    SALON FYA · strat imersiv (aprobat de Rareș pe 7 dec 2026)
-   Peste tema 2026: mișcare cinematică la scroll, zoom lent, parallax
-   și locul voalului 3D din hero. Fără fonturi, imagini sau texte noi.
+   Peste tema 2026: introul de la prima vizită, mișcare cinematică la
+   scroll, zoom lent și parallax. Fără 3D, fără fonturi, imagini sau
+   texte noi.
 
    Importat din App.tsx, deci ajunge după mobile-fixes.css. Nu atinge
    nimic din ce corectează acel fișier.
@@ -61,7 +62,7 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
    Zoom și parallax. Ambele scalează din marginea de sus, nu din centru, deci
    imaginea crește doar în jos și în lateral, niciodată peste cap. Zoomul de
    la încărcare pornea de la 1.10 din centru și tăia 5% din partea de sus;
-   acum pornește de la 1.05. Amplitudinile la scroll sunt și ele reduse. */
+   acum pornește de la 1.05. La scroll: 6% deplasare, 4% apropiere. */
 
 @keyframes fx-kb {
   from { transform: scale(1.05); }
@@ -70,7 +71,7 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
 
 .hero-media {
   --fx-focus: 50% 0%;
-  transform: translate3d(0, calc(var(--fx-hero, 0) * 8%), 0) scale(calc(1 + var(--fx-hero, 0) * 0.06));
+  transform: translate3d(0, calc(var(--fx-hero, 0) * 6%), 0) scale(calc(1 + var(--fx-hero, 0) * 0.04));
   transform-origin: 50% 0%;
   will-change: transform;
 }
@@ -80,31 +81,102 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
   animation: fx-kb 20s cubic-bezier(.16, .6, .3, 1) both;
 }
 
-/* Textul urcă mai repede decât imaginea și se stinge: pare că se desprinde din cadru. */
-.hero-in {
-  transform: translate3d(0, calc(var(--fx-hero, 0) * -22%), 0);
-  opacity: calc(1 - var(--fx-hero, 0) * 1.25);
+/* La scroll, doar o mișcare ușoară de cameră (cerut de Rareș pe 7 dec seara):
+   imaginea rămâne puțin în urmă și se apropie cu 4%, textul urcă puțin mai
+   repede decât ea. Textul nu se mai stinge și nu mai fuge din cadru (urca cu
+   22% și dispărea înainte ca hero-ul să iasă din ecran). */
+.hero-in { transform: translate3d(0, calc(var(--fx-hero, 0) * -8%), 0); }
+
+/* ---------- intro cinematic: hero-ul se deschide (aprox. 2.6s) ----------
+   Runda 7 dec seara (Rareș): pornirea site-ului trebuie să fie mai animată,
+   cinematică. Voalul 3D a fost scos cu totul.
+
+   Nu e un ecran de încărcare și nu acoperă pagina: e chiar hero-ul. Rulează
+   doar cu clasa `fx-intro` pe <html>, pusă de src/lib/immersive.ts înainte
+   de primul cadru, numai la prima vizită, numai pe `/`, niciodată la reduced
+   motion. Fără clasă, nimic din secțiunea asta nu se aplică.
+
+   Ce se vede:
+   0.0s  imaginea (sau video-ul) se vede ca o bandă de film, între două bare
+         plum, apropiată cu 18%
+   0.15s barele încep să se retragă spre marginile ecranului, lent la început
+         (gata la 2.45s); în același timp cadrul se îndepărtează
+   0.45s eticheta urcă din mască; apoi, la câte 240ms, „Rochia ta,”,
+         „ajustată pe tine în Oradea.”, paragraful și butoanele
+   1.5s  apare meniul; 1.9s bara de jos de pe mobil
+   2.65s ultimul rând e la locul lui
+
+   De ce așa:
+   - Performanță pe telefon: se animă doar `transform` și `opacity`, care nu
+     cer nici layout, nici repictare. Barele sunt două pseudo-elemente pline,
+     scalate pe verticală. Un `clip-path` animat peste video ar fi rulat pe
+     firul principal.
+   - Chipul: bara de sus e subțire (8% pe telefon, 12% pe desktop), iar sursa
+     e ancorată sus, deci acoperă la început doar spațiul de deasupra capului.
+     Bara de jos e cea lată. Zoomul scalează din marginea de sus, ca tot
+     hero-ul, deci nu taie nimic deasupra.
+   - Textul: stă peste barele pline cât sunt pe ecran, apoi peste fondul lui
+     obișnuit. Barele sunt între imagine și text, niciodată peste text.
+   - Zoomul e o singură mișcare continuă, 1.18 spre 1: rapidă în primele
+     secunde, apoi tot mai lentă, cât ținea și zoomul obișnuit. Două animații
+     legate cap la cap ar fi lăsat o oprire vizibilă între ele.
+   - Rândurile folosesc masca existentă (.line), doar cu durată și întârzieri
+     mai lungi. Pornesc tot de la clasa `ready` pusă de App.
+   - Meniul are doar opacitate, fără transform: un transform pe un element
+     fix i-ar schimba poziționarea.
+   - Toate animațiile se termină exact pe valorile de repaus și rămân acolo
+     (`both`), deci la final nu sare nimic. Clasa e scoasă abia la prima
+     navigare, când hero-ul nu mai e pe ecran. */
+
+@keyframes fx-intro-bar {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+}
+@keyframes fx-intro-zoom {
+  from { transform: scale(1.18); }
+  to { transform: scale(1); }
+}
+@keyframes fx-intro-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-/* Voalul 3D: între imagine și text, nu primește niciodată clickuri.
-   Doar sub 980px, vezi secțiunea de mai jos. */
-.hero-veil { position: absolute; inset: 0; pointer-events: none; }
-.hero-veil canvas { display: block; width: 100%; height: 100%; }
+html.fx-intro .hero::before, html.fx-intro .hero::after {
+  content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none;
+  background: var(--plum-deep);
+  animation: fx-intro-bar 2.3s cubic-bezier(.76, 0, .24, 1) .15s both;
+  will-change: transform;
+}
+html.fx-intro .hero::before { top: 0; height: 8%; transform-origin: 50% 0%; }
+html.fx-intro .hero::after { bottom: 0; height: 38%; transform-origin: 50% 100%; }
+/* Textul rămâne deasupra barelor. */
+html.fx-intro .hero-in { z-index: 2; }
 
-/* ---------- hero pe desktop: fără bandă, fundal deschis în jurul chipului ----------
-   Runda 2, 7 dec (Rareș): pe desktop se vedea o bandă verticală în spatele
-   chipului, iar fundalul din jurul lui era întunecat. De la 980px în sus:
+html.fx-intro .hero-media video, html.fx-intro .hero-media img {
+  animation: fx-intro-zoom 22s cubic-bezier(.08, .82, .17, 1) both;
+}
+html.fx-intro .hero .line > span {
+  transition: transform 1.2s var(--e-out);
+  transition-delay: calc(450ms + var(--i, 0) * 240ms);
+}
+html.fx-intro .nav { animation: fx-intro-fade .9s ease-out 1.5s both; }
+html.fx-intro .mbar, html.fx-intro .fab { animation: fx-intro-fade .9s ease-out 1.9s both; }
 
-   1. Voalul 3D nu mai apare. Era un plan semitransparent, înclinat, care
-      trecea exact prin zona chipului și se citea ca o bandă. immersive.ts nu
-      îl mai încarcă la lățimea asta; regula de aici acoperă redimensionarea.
+@media (min-width: 980px) {
+  html.fx-intro .hero::before { height: 12%; }
+  html.fx-intro .hero::after { height: 30%; }
+}
 
-   2. Gradientul de peste imagine nu mai întunecă partea de sus și mijlocul
+/* ---------- hero pe desktop: fundal deschis în jurul chipului ----------
+   Runda 2, 7 dec (Rareș): pe desktop fundalul din jurul chipului era
+   întunecat. De la 980px în sus:
+
+   1. Gradientul de peste imagine nu mai întunecă partea de sus și mijlocul
       (era .50 sus, apoi .12 până la .28 pe mijloc). Rămâne doar fâșia din
       dreptul meniului, ca linkurile din header să se citească, și o coborâre
       spre marginea de jos.
 
-   3. Fondul din spatele textului nu mai e o bandă pe toată lățimea, pornită
+   2. Fondul din spatele textului nu mai e o bandă pe toată lățimea, pornită
       de deasupra primului rând. Pe laptop textul ocupă cam 60% din înălțime,
       deci banda acoperea aproape tot cadrul. Acum:
       - pe toată lățimea începe abia de la al doilea rând al titlului, cel lat;
@@ -121,8 +193,6 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
    nu trec de .80 și nu apare nicio cusătură. */
 
 @media (min-width: 980px) {
-  .hero-veil { display: none; }
-
   .hero-media::after {
     background: linear-gradient(180deg,
       oklch(19% 0.045 345 / .50) 0px,
@@ -199,14 +269,19 @@ h2[data-reveal].is-in, .manifest-state[data-reveal].is-in {
 main.page-in { animation: fx-page-in .45s ease-out backwards; }
 
 /* ---------- reduced motion ----------
-   Cadrajul din hero (object-position) rămâne și aici: nu e mișcare. */
+   Cadrajul din hero (object-position) rămâne și aici: nu e mișcare.
+   Introul nu pornește la reduced motion (immersive.ts nu pune clasa);
+   regulile de mai jos acoperă schimbarea preferinței cu pagina deschisă. */
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal], [data-reveal="wipe"], h2[data-reveal], .manifest-state[data-reveal] {
     opacity: 1; transform: none; clip-path: none;
   }
-  .hero-media, .hero-in { transform: none; opacity: 1; }
+  .hero-media, .hero-in { transform: none; }
   .hero-media video, .hero-media img, .phero-media img, .phero-media video { animation: none; }
-  .hero-veil { display: none; }
+  html.fx-intro .hero::before, html.fx-intro .hero::after { content: none; }
+  html.fx-intro .hero-media video, html.fx-intro .hero-media img { animation: none; }
+  html.fx-intro .hero .line > span { transition-delay: 0s; }
+  html.fx-intro .nav, html.fx-intro .mbar, html.fx-intro .fab { animation: none; }
   main.page-in { animation: none; }
 }
