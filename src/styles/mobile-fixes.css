@@ -20,6 +20,19 @@
 .nav:not(.solid):not(.ink) .nav-link:focus-visible,
 .nav:not(.solid):not(.ink) .nav-link.on { color: var(--sand); }
 
+/* ---------- butonul din header ----------
+   Sub 980px butonul stă lângă siglă și meniu. Eticheta lungă nu încăpea și se
+   rupea pe două rânduri. Acolo arătăm eticheta scurtă, pe un singur rând, fără
+   săgeată; pe desktop rămâne cea lungă. Înălțimea de 44px din temă rămâne. */
+
+.nav-cta { white-space: nowrap; }
+.nav-cta-short { display: none; }
+@media (max-width: 979px) {
+  .nav .nav-cta { padding-inline: 14px; letter-spacing: .08em; }
+  .nav-cta-long, .nav-cta i { display: none; }
+  .nav-cta-short { display: inline; }
+}
+
 /* ---------- CTA fără suprapuneri ----------
    Peste 980px headerul are deja „Programează o probă”; butonul flotant
    dubla CTA-ul și acoperea carduri și footerul. Rămâne doar pe tabletă. */

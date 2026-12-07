@@ -53,8 +53,12 @@ const Nav: React.FC<NavProps> = ({ solid, forceInk, wishlistCount }) => {
         </div>
 
         <div className="nav-set">
-          <Link className="btn nav-wide" to="/programare">
-            <span>Programează o probă</span>
+          {/* Sub 980px butonul rămâne vizibil lângă meniu, deci acolo arătăm eticheta
+              scurtă, pe un singur rând (cerută de Rareș pe 7 dec). Comutarea e în
+              mobile-fixes.css; pe desktop rămâne eticheta lungă. */}
+          <Link className="btn nav-wide nav-cta" to="/programare">
+            <span className="nav-cta-long">Programează o probă</span>
+            <span className="nav-cta-short">Programează-te</span>
             <i>&rarr;</i>
           </Link>
           <button

@@ -40,6 +40,7 @@ export const Reveal: React.FC<RevealProps> = ({
       return;
     }
 
+    // Prag 0: un bloc mai înalt decât ecranul nu ar atinge niciodată 10% vizibil.
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -48,14 +49,18 @@ export const Reveal: React.FC<RevealProps> = ({
           observer.unobserve(entry.target);
         });
       },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.1 }
+      { rootMargin: '0px 0px -10% 0px', threshold: 0 }
     );
 
     observer.observe(node);
 
     // Plasă de siguranță: dacă observer-ul nu raportează niciodată (secțiune
-    // ascunsă la mount, apoi afișată), descoperim conținutul oricum.
-    const safety = window.setTimeout(() => node.classList.add('is-in'), 2600);
+    // ascunsă la mount, apoi afișată), descoperim conținutul oricum. Doar ce e
+    // deja în ecran sau deasupra lui: ce e mai jos se descoperă la scroll, altfel
+    // toată pagina era „descoperită” după 2.6s și nu mai anima nimic.
+    const safety = window.setTimeout(() => {
+      if (node.getBoundingClientRect().top < window.innerHeight) node.classList.add('is-in');
+    }, 2600);
 
     return () => {
       observer.disconnect();
@@ -202,6 +207,29 @@ export const Cursor: React.FC = () => {
 
 /* --------------------------------- Media --------------------------------- */
 
+/** Imaginile din public/images au variante WebP generate la build (vite-plugins/fya-image-variants.ts). */
+const LOCAL_IMAGE = /^\/images\/[^?#]+\.(?:jpe?g|png)$/i;
+
+/**
+ * `srcset` cu variantele WebP ale unei imagini locale. Lățimile vin dintr-un
+ * global pus în <head> doar când build-ul chiar le-a generat; în dev, în teste
+ * și pentru imaginile din Supabase întoarcem undefined și rămâne doar `src`.
+ */
+const variantSrcSet = (src: string): string | undefined => {
+  const widths = typeof window !== 'undefined' ? (window as any).__FYA_VARIANTS__ : null;
+  if (!Array.isArray(widths) || widths.length === 0 || !LOCAL_IMAGE.test(src)) return undefined;
+  try {
+    // aceeași codare pe segmente ca în catalog (spațiile devin %20)
+    const safe = src
+      .split('/')
+      .map((part) => encodeURIComponent(decodeURIComponent(part)))
+      .join('/');
+    return widths.map((width: number) => `/_v/${width}${safe}.webp ${width}w`).join(', ');
+  } catch {
+    return undefined;
+  }
+};
+
 type SmartImageProps = {
   src: string;
   alt: string;
@@ -222,6 +250,9 @@ type SmartImageProps = {
 export const SmartImage: React.FC<SmartImageProps> = ({ src, alt, eager, className, sizes }) => {
   const ref = useRef<HTMLImageElement | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // src-ul pentru care varianta WebP a eșuat: pentru el servim originalul
+  const [plainFor, setPlainFor] = useState<string | null>(null);
+  const srcSet = plainFor === src ? undefined : variantSrcSet(src);
 
   useEffect(() => {
     // src nou, o luăm de la capăt (altfel a doua rochie moștenea starea primei)
@@ -249,18 +280,28 @@ export const SmartImage: React.FC<SmartImageProps> = ({ src, alt, eager, classNa
     image.parentElement?.classList.add('failed');
   };
 
+  // Dacă varianta lipsește, încercăm originalul înainte să declarăm imaginea pierdută.
+  const onError = () => {
+    if (srcSet) {
+      setPlainFor(src);
+      return;
+    }
+    markFailed();
+  };
+
   return (
     <>
     <img
       ref={ref}
       src={src}
+      srcSet={srcSet}
       alt={alt}
       sizes={sizes}
       loading={eager ? 'eager' : 'lazy'}
       decoding={eager ? 'sync' : 'async'}
       className={[className, loaded ? 'loaded' : ''].filter(Boolean).join(' ')}
       onLoad={() => setLoaded(true)}
-      onError={markFailed}
+      onError={onError}
     />
     </>
   );
