@@ -91,15 +91,20 @@ export type CatalogState = {
   warning?: string;
 };
 
-const LOCAL = dedupe(LOCAL_CATALOG);
 const NEW_COLLECTIONS = new Set([Collection.AURORA, Collection.NOBLESSE, Collection.AMOUREUSE]);
+const isNew = (dress: Dress): boolean => Boolean(dress.collection && NEW_COLLECTIONS.has(dress.collection));
+
+/**
+ * Rochiile din colecțiile noi apar primele în catalog (cerut de Rareș pe 8 dec).
+ * Ordinea din interiorul fiecărui grup rămâne cea primită.
+ */
+const newFirst = (list: Dress[]): Dress[] => [...list.filter(isNew), ...list.filter((dress) => !isNew(dress))];
+
+const LOCAL = newFirst(dedupe(LOCAL_CATALOG));
 
 /** The approved CSV is the source for these new collections until a separate DB import. */
 export const withNewCollections = (rows: Dress[]): Dress[] =>
-  dedupe([
-    ...rows.filter((dress) => !dress.collection || !NEW_COLLECTIONS.has(dress.collection)),
-    ...LOCAL.filter((dress) => dress.collection && NEW_COLLECTIONS.has(dress.collection)),
-  ]);
+  dedupe([...LOCAL.filter(isNew), ...rows.filter((dress) => !isNew(dress))]);
 
 /**
  * Catalogul afișat pe site.
