@@ -167,6 +167,36 @@ html.fx-intro .mbar, html.fx-intro .fab { animation: fx-intro-fade .9s ease-out 
   html.fx-intro .hero::after { height: 30%; }
 }
 
+/* ---------- poster și video pe telefon: un singur chip ----------
+   Raportat de Rareș pe 7 dec: pe telefon chipul apărea dublat la pornire,
+   posterul suprapus cu primul cadru al video-ului. Posterul (Emma) și primul
+   cadru din video nu sunt aceeași imagine, deci orice clipă în care se văd
+   amândouă arată ca o dublă expunere.
+
+   Sub 980px, cât timp în hero e un video care nu a pornit, fundalul stă
+   ascuns: se vede fondul plum al hero-ului, cu textul peste el. Când video-ul
+   chiar redă cadre, src/lib/immersive.ts pune clasa `is-shown` și fundalul
+   apare lin, direct cu video-ul. Posterul nu mai e pictat deloc pe acest drum.
+
+   Plasă de siguranță, fără JS: după 3 secunde fundalul apare oricum, cu ce
+   are video-ul de arătat (posterul, dacă redarea nu a pornit). Deci în cel
+   mai rău caz hero-ul arată ca înainte, cu 3 secunde întârziere.
+
+   Fără atribute sau markup schimbate: `poster` rămâne pe <video>. Regula se
+   aplică doar când .hero-media conține direct un <video>; la reduced motion
+   HeroMedia pune un <img> și nimic de aici nu îl atinge. Browserele fără
+   `:has()` sar peste regulă și se comportă ca înainte.
+   Hero-urile paginilor de colecție (.phero-media) nu sunt atinse. */
+
+@keyframes fx-media-safety {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 979px) {
+  .hero-media:has(> video):not(.is-shown) { animation: fx-media-safety .6s ease-out 3s both; }
+}
+
 /* ---------- hero pe desktop: fundal deschis în jurul chipului ----------
    Runda 2, 7 dec (Rareș): pe desktop fundalul din jurul chipului era
    întunecat. De la 980px în sus:
@@ -283,5 +313,6 @@ main.page-in { animation: fx-page-in .45s ease-out backwards; }
   html.fx-intro .hero-media video, html.fx-intro .hero-media img { animation: none; }
   html.fx-intro .hero .line > span { transition-delay: 0s; }
   html.fx-intro .nav, html.fx-intro .mbar, html.fx-intro .fab { animation: none; }
+  .hero-media:has(> video):not(.is-shown) { animation: none; }
   main.page-in { animation: none; }
 }

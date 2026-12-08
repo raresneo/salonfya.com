@@ -10,6 +10,7 @@
  *
  * - intro: doar pe `/`, doar la prima vizită, vezi `primeIntro`
  * - hero, la scroll: doar o mișcare ușoară de cameră (imaginea se apropie puțin, textul urcă puțin)
+ * - hero, pe telefon: fundalul apare abia când video-ul redă, ca posterul să nu se suprapună cu el
  * - coperți și cadre editoriale: parallax și zoom lent în ramă
  * - numele colecției iese de sub imagine când cardul intră în ecran
  */
@@ -94,6 +95,70 @@ const enhanceHero = (hero: HTMLElement): Cleanup => {
     stop();
     hero.style.removeProperty('--fx-hero');
   };
+};
+
+/** Clasa pusă pe .hero-media când fundalul poate fi arătat; vezi „poster și video” în immersive.css. */
+const MEDIA_SHOWN = 'is-shown';
+
+/**
+ * Sub 980px, immersive.css ține fundalul hero-ului ascuns cât timp video-ul nu
+ * a pornit, ca posterul să nu se vadă suprapus cu primul cadru (chip dublat pe
+ * telefon, raportat de Rareș pe 7 dec). Aici spunem când poate apărea:
+ *
+ * - video-ul chiar redă cadre: apare lin, direct cu video-ul; posterul nu s-a
+ *   văzut deloc
+ * - redarea automată e refuzată (de ex. modul economic de pe iPhone) sau
+ *   fișierul dă eroare: apare imediat, cu posterul, ca până acum
+ * - nimic din toate astea în 3 secunde: îl arată CSS-ul singur, fără JS
+ *
+ * Pe desktop fundalul nu e ascuns; acolo doar punem clasa, ca o redimensionare
+ * sub 980px să nu îl ascundă mai târziu. Clasa nu se scoate la cleanup: fără
+ * ea, fundalul s-ar ascunde din nou.
+ */
+const enhanceHeroMedia = (hero: HTMLElement): Cleanup => {
+  const media = hero.querySelector<HTMLElement>('.hero-media');
+  const video = media ? media.querySelector('video') : null;
+  if (!media || !video) return noop;
+
+  const release = () => {
+    video.removeEventListener('timeupdate', onTime);
+    video.removeEventListener('error', show, true);
+  };
+
+  function show() {
+    if (!media || media.classList.contains(MEDIA_SHOWN)) return;
+    const hidden = parseFloat(window.getComputedStyle(media).opacity) < 0.01;
+    media.classList.add(MEDIA_SHOWN);
+    release();
+    if (hidden && typeof media.animate === 'function') {
+      media.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
+    }
+  }
+
+  // `timeupdate` cu timp peste zero, nu `playing`: atunci cadrele chiar rulează
+  // și posterul nu mai e desenat.
+  function onTime() {
+    if (video && !video.paused && video.currentTime > 0.1) show();
+  }
+
+  if (media.classList.contains(MEDIA_SHOWN)) return noop;
+
+  video.addEventListener('timeupdate', onTime);
+  // Erorile de pe <source> nu urcă în arbore; le prindem în faza de captură.
+  video.addEventListener('error', show, true);
+  onTime();
+
+  // Dacă browserul refuză redarea automată, aflăm imediat, nu după 3 secunde.
+  if (video.paused && !media.classList.contains(MEDIA_SHOWN)) {
+    try {
+      const attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => show());
+    } catch {
+      show();
+    }
+  }
+
+  return release;
 };
 
 const enhanceParallax = (frame: HTMLElement): Cleanup => {
@@ -183,6 +248,7 @@ export const useImmersive = (routeKey: string): void => {
       if (hero && !seen.has(hero)) {
         seen.add(hero);
         cleanups.push(safe(() => enhanceHero(hero)));
+        cleanups.push(safe(() => enhanceHeroMedia(hero)));
       }
 
       main.querySelectorAll<HTMLElement>(PARALLAX).forEach((node) => {
