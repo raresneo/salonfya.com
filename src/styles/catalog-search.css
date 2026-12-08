@@ -1,0 +1,37 @@
+/* ============================================================
+   SALON FYA · căutare în catalog (/colectii)
+   Cerut de Rareș pe 8 dec 2026: rochiile se pot căuta după nume.
+   Doar clase noi (.search*), nimic existent nu e suprascris.
+   Fără fonturi, imagini sau URL-uri.
+   ============================================================ */
+
+.search { position: relative; max-width: 440px; margin-bottom: 20px; }
+
+/* 1rem, nu mai mic: sub 16px iPhone-ul mărește pagina la focus. */
+.search-input {
+  display: block; width: 100%; min-height: 48px;
+  padding: 10px 48px 10px 0;
+  font: inherit; font-size: 1rem; line-height: 1.4; color: inherit;
+  background: transparent;
+  border: 0; border-bottom: 1px solid var(--muted); border-radius: 0;
+  outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.search-input::placeholder { color: var(--muted); opacity: 1; }
+.search-input:focus-visible { border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+/* Avem propriul buton de ștergere, cu țintă de 44px. */
+.search-input::-webkit-search-cancel-button, .search-input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+
+.search-clear {
+  position: absolute; right: 0; top: 2px;
+  width: 44px; height: 44px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; font-size: 1.5rem; line-height: 1; color: var(--muted);
+  background: none; border: 0; border-radius: 0; cursor: pointer;
+}
+.search-clear:hover { color: var(--ink); }
+.search-clear:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+
+@media (max-width: 699px) {
+  .search { max-width: none; }
+}
