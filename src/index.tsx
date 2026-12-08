@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import './index.css';
 import './styles/booking.css';
 import './styles/map.css';
+import './styles/catalog-search.css';
 import './styles/legacy-vars.css';
 // Tema 2026: tokenuri și layout peste index.css, înaintea corecturilor.
 import './styles/theme-2026.css';
