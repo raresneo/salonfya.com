@@ -6,8 +6,9 @@ import './index.css';
 import './styles/booking.css';
 import './styles/map.css';
 import './styles/catalog-search.css';
-// Paleta 2027: doar culori, câștigă prin specificitate, nu prin ordine.
-import './styles/palette-2027.css';
+// Tema bridal (culori din siglă, fonturi, forme moi, intro cu sigla): câștigă
+// prin specificitate, nu prin ordine. Înlocuiește palette-2027.css.
+import './styles/theme-bridal.css';
 import './styles/legacy-vars.css';
 // Tema 2026: tokenuri și layout peste index.css, înaintea corecturilor.
 import './styles/theme-2026.css';
