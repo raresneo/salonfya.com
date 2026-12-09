@@ -193,7 +193,7 @@ html .fab { box-shadow: 0 10px 34px oklch(18.5% 0.055 18 / .28); }
 
    Ce se vede:
    0.0s  hero-ul e acoperit de un văl fildeș, culoarea etichetei
-   0.15s sigla vișinie se scrie de la stânga la dreapta (gata la 1.2s)
+   0.15s sigla se scrie de la stânga la dreapta (gata la 1.2s)
    1.65s sigla și vălul se sting împreună (gata la 2.45s); dedesubt, cadrul
          se îndepărtează lent, ca până acum
    1.7s  eticheta urcă din mască; apoi, la câte 160ms, rândurile titlului,
@@ -203,11 +203,11 @@ html .fab { box-shadow: 0 10px 34px oklch(18.5% 0.055 18 / .28); }
 
    Vălul și sigla sunt cele două pseudo-elemente ale hero-ului; după intro
    rămân la opacitate 0 și nu prind clickuri. Sigla e fișierul
-   public/brand/fya-atelier.svg folosit ca mască peste o culoare plină:
-   forma vine din fișier, culoarea de aici. Fără suport pentru `mask`, sigla
-   nu se desenează deloc (altfel ar apărea un dreptunghi plin) și rămâne
-   doar vălul care se stinge. Se animă `opacity`; singurul `clip-path`
-   animat e scrierea siglei, pe un element mic, o secundă. */
+   public/brand/fya-atelier.svg, afișat ca imagine, în culorile lui: scrisul
+   vișiniu (#840A1C) și ATELIER gri închis (#343333), ca pe etichetă.
+   Contururile vin din fișierul vectorial original al etichetei. Se animă
+   `opacity`; singurul `clip-path` animat e scrierea siglei, pe un element
+   mic, o secundă. */
 
 @keyframes fx-intro-veil {
   0%, 62% { opacity: 1; }
@@ -226,19 +226,14 @@ html.fx-intro body .hero::before {
   transform: none; will-change: opacity;
   animation: fx-intro-veil 2.4s ease-in-out .05s both;
 }
-html.fx-intro body .hero::after { content: none; }
-@supports ((-webkit-mask-image: url("")) or (mask-image: url(""))) {
-  html.fx-intro body .hero::after {
-    content: ""; position: absolute; z-index: 4; pointer-events: none;
-    top: 50%; left: 50%; right: auto; bottom: auto;
-    width: min(58vw, 300px); height: auto; aspect-ratio: 716 / 670;
-    margin: calc(min(58vw, 300px) * -0.468) 0 0 calc(min(58vw, 300px) * -0.5);
-    transform: none; will-change: opacity;
-    background: var(--brand);
-    -webkit-mask: url("/brand/fya-atelier.svg") center / contain no-repeat;
-    mask: url("/brand/fya-atelier.svg") center / contain no-repeat;
-    animation: fx-intro-logo 2.3s cubic-bezier(.45, 0, .2, 1) .15s both;
-  }
+html.fx-intro body .hero::after {
+  content: ""; position: absolute; z-index: 4; pointer-events: none;
+  top: 50%; left: 50%; right: auto; bottom: auto;
+  width: min(58vw, 300px); height: auto; aspect-ratio: 7200 / 6758;
+  margin: calc(min(58vw, 300px) * -0.4693) 0 0 calc(min(58vw, 300px) * -0.5);
+  transform: none; will-change: opacity;
+  background: url("/brand/fya-atelier.svg") center / contain no-repeat;
+  animation: fx-intro-logo 2.3s cubic-bezier(.45, 0, .2, 1) .15s both;
 }
 
 html.fx-intro body .hero .line > span {
