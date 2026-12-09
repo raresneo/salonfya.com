@@ -1,0 +1,121 @@
+/* ============================================================
+   SALON FYA · paleta 2027 (propunere, cerută de Rareș pe 9 dec 2026)
+   Verde de sticlă ca voce, fildeș cald ca fundal, aramă ca accent.
+
+   De ce: plumul cu roz e culoarea obișnuită a saloanelor de mireasă.
+   Verdele închis e rar în zonă, pune în valoare albul rochiilor și tonul
+   pielii, iar arama ține căldura de lumânare din pozele editoriale.
+
+   Doar culori. Numele tokenurilor rămân cele vechi (--plum, --clay,
+   --olive), ca tot restul CSS-ului să meargă neschimbat:
+     --plum*  = verdele închis
+     --clay*  = arama
+     --olive  = verdele de etichete
+
+   Fișierul nu modifică nimic altundeva. Câștigă prin specificitate
+   (`html:root`, `html .x`), nu prin ordinea de încărcare, deci tema 2026,
+   mobile-fixes.css și immersive.css rămân cum sunt. Șters importul din
+   src/index.tsx, site-ul revine exact la paleta plum.
+
+   Contrast (WCAG, calculat pe aceste valori): toate cele 15 perechi
+   verificate de tests/theme-2026.test.mjs trec, cu rezervă. Cel mai mic:
+   aramă pe fildeș 6.2 (minim 4.5), text estompat pe verde 6.9 (minim 4.5).
+   ============================================================ */
+
+html:root {
+  --ivory: oklch(97% 0.012 90);
+  --ivory-warm: oklch(94.5% 0.018 88);
+  --sand: oklch(91.5% 0.022 86);
+  --sand-deep: oklch(86.5% 0.024 84);
+
+  --ink: oklch(22% 0.030 165);
+  --plum: oklch(29% 0.050 165);
+  --plum-deep: oklch(18.5% 0.035 165);
+  --plum-lift: oklch(33% 0.050 165);
+  --plum-line: oklch(42% 0.045 165);
+
+  --muted: oklch(44% 0.020 165);
+  --olive: oklch(45% 0.050 160);
+  --clay: oklch(48% 0.100 50);
+  --clay-deep: oklch(41% 0.095 50);
+
+  --on-plum: oklch(95% 0.012 90);
+  --on-plum-dim: oklch(78% 0.018 90);
+}
+
+/* ---------- culorile scrise direct în celelalte fișiere ----------
+   Aceleași reguli, aceleași opacități și poziții, doar nuanța schimbată
+   din plum (340, 345) în verdele închis de mai sus. */
+
+/* hero: gradientul de peste imagine și fondul de sub text (theme-2026.css) */
+html .hero-media::after {
+  background: linear-gradient(180deg,
+    oklch(18.5% 0.035 165 / .50) 0%,
+    oklch(18.5% 0.035 165 / .12) 18%,
+    oklch(18.5% 0.035 165 / .28) 42%,
+    oklch(18.5% 0.035 165 / .88) 100%);
+}
+html .hero-in::before {
+  background: linear-gradient(180deg,
+    oklch(18.5% 0.035 165 / 0) 0px,
+    oklch(18.5% 0.035 165 / .78) 96px,
+    oklch(18.5% 0.035 165 / .86) 100%);
+}
+
+/* hero pe desktop (immersive.css) */
+@media (min-width: 980px) {
+  html .hero-media::after {
+    background: linear-gradient(180deg,
+      oklch(18.5% 0.035 165 / .50) 0px,
+      oklch(18.5% 0.035 165 / 0) 112px,
+      oklch(18.5% 0.035 165 / 0) 55%,
+      oklch(18.5% 0.035 165 / .60) 100%);
+  }
+  html .hero h1::before {
+    background:
+      linear-gradient(180deg,
+        oklch(18.5% 0.035 165 / 0) calc(36px + 1em),
+        oklch(18.5% 0.035 165) calc(132px + 1em)),
+      linear-gradient(90deg,
+        oklch(18.5% 0.035 165) calc(var(--gut) + 5.6em),
+        oklch(18.5% 0.035 165 / 0) calc(var(--gut) + 5.6em + 14vw));
+  }
+}
+
+/* hero-urile paginilor interne (theme-2026.css) */
+html .phero-media::after {
+  background: linear-gradient(180deg,
+    oklch(18.5% 0.035 165 / .45) 0%,
+    oklch(18.5% 0.035 165 / .18) 30%,
+    oklch(18.5% 0.035 165 / .84) 100%);
+}
+html .phero--editorial .phero-media::after {
+  background: linear-gradient(90deg,
+    oklch(18.5% 0.035 165 / .86) 0%,
+    oklch(18.5% 0.035 165 / .76) 65%,
+    oklch(18.5% 0.035 165 / .45) 100%);
+}
+
+/* umbra din spatele meniului, peste hero (mobile-fixes.css) */
+html .nav::before {
+  background: linear-gradient(180deg, oklch(18.5% 0.035 165 / .62), oklch(18.5% 0.035 165 / 0));
+}
+
+/* eticheta de colecție de pe carduri (theme-2026.css) */
+html .card-tag { background: oklch(97% 0.012 90 / .94); }
+
+/* lightbox, pași, bara de jos, footer (index.css) */
+html .lb { background: oklch(18.5% 0.035 165 / .96); }
+html .step-n { color: oklch(48% 0.050 165); }
+html .mbar a { border-left-color: oklch(31% 0.030 165); }
+html .foot-top { border-bottom-color: oklch(31% 0.030 165); }
+
+/* formularul de programare: doar nuanța marginilor la hover și fondul
+   previzualizării (index.css, booking.css). Câmpurile, textele și logica
+   formularului sunt neatinse. */
+html .field input:hover, html .field select:hover, html .field textarea:hover { border-color: oklch(60% 0.045 165); }
+html .field input:focus, html .field select:focus, html .field textarea:focus { border-color: var(--clay); }
+html .field.bad input, html .field.bad select { border-color: var(--danger-light); }
+html .cal-day:hover, html .cal-slot:hover { box-shadow: inset 0 0 0 1px oklch(60% 0.045 165); }
+html .cal-day.on, html .cal-slot.on { box-shadow: none; }
+html .preview { background: oklch(14.5% 0.028 165); }
