@@ -7,6 +7,7 @@ import { collectionSeo, notFoundSeo, useSeo } from '../lib/seo';
 import DressCard from '../ui/DressCard';
 import HeroMedia from '../ui/HeroMedia';
 import { Reveal } from '../lib/motion';
+import '../styles/collection-rail.css';
 
 type CollectionPageProps = { slug?: string };
 
@@ -52,6 +53,14 @@ const CollectionPage: React.FC<CollectionPageProps> = ({ slug }) => {
       </section>
 
       <section className="sec sec--tight">
+        <nav className="collection-rail" aria-label="Navigare colecții">
+          {COLLECTIONS.map((item) => (
+            <Link key={item.slug} to={item.path} aria-current={item.slug === meta.slug ? 'page' : undefined}>
+              {item.collection}
+            </Link>
+          ))}
+        </nav>
+
         {loading && (
           <div className="cat-grid">
             {Array.from({ length: 6 }).map((_, i) => (
