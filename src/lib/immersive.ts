@@ -26,8 +26,15 @@ const EMERGE = '.coll-grid .item-meta';
 
 /** Clasa de pe <html> care pornește introul din immersive.css. */
 const INTRO_CLASS = 'fx-intro';
-/** Reținem că introul a fost văzut, ca să nu se repete la vizitele următoare. */
-const INTRO_KEY = 'fya_intro_seen';
+/**
+ * Reținem că introul a fost văzut, ca să nu se repete la vizitele următoare.
+ *
+ * Cheia poartă versiunea introului. Introul cu sigla (9 dec) a înlocuit
+ * introul cu bare, dar folosea aceeași cheie, `fya_intro_seen`: cine văzuse
+ * deja barele nu mai vedea niciodată sigla. La un intro nou, se schimbă și
+ * cheia, ca fiecare vizitator să îl vadă o dată.
+ */
+const INTRO_KEY = 'fya_intro_seen_v2';
 
 /**
  * Introul cinematic rulează o singură dată pe dispozitiv, doar când intrarea
