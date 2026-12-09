@@ -1,0 +1,256 @@
+/* ============================================================
+   SALON FYA · tema bridal (propunere, cerută de Rareș pe 9 dec 2026)
+   „Altă temă, alte fonturi mai potrivite pentru bridal, nu așa boxy”,
+   pornind de la sigla „fya ATELIER”: vișiniu scris de mână pe fildeș.
+
+   Patru lucruri, toate doar de aspect:
+   1. Culori luate din siglă: vișiniu ca voce, fildeșul etichetei ca fundal.
+   2. Fonturi: Cormorant Garamond pentru titluri, Jost pentru text și
+      etichete (litere subțiri, rare, ca „ATELIER” din siglă).
+   3. Forme moi: butoane și filtre rotunde, rame de imagine cu colțuri
+      rotunjite, bara de jos de pe telefon plutitoare.
+   4. Introul: sigla se scrie pe un văl fildeș, apoi apare hero-ul. Barele
+      drepte, de bandă de film, nu se mai văd.
+
+   Niciun text, preț, layout de pagină sau logică. Numele tokenurilor rămân
+   cele vechi (--plum, --clay, --olive), ca restul CSS-ului să meargă
+   neschimbat:
+     --plum*  = vișiniul închis
+     --clay*  = accentul roșu-cărămiziu
+     --brand  = vișiniul exact al siglei
+     --olive  = etichetele mici
+
+   Înlocuiește palette-2027.css (verde + aramă), care rămâne în repo,
+   neimportat. Câștigă prin specificitate (`html:root`, `html .x`,
+   `html.fx-intro body .x`), nu prin ordinea de încărcare, deci tema 2026,
+   mobile-fixes.css și immersive.css rămân cum sunt. Întoarcerea: în
+   src/index.tsx se pune înapoi importul palette-2027.css în locul acestuia,
+   iar în index.html linkurile de fonturi vechi.
+
+   Contrast (WCAG, calculat pe aceste valori): toate cele 15 perechi
+   verificate de tests/theme-2026.test.mjs trec. Cel mai mic: accent pe
+   fildeș 5.9, etichete pe fildeș cald 6.3 (minim 4.5).
+   ============================================================ */
+
+/* ---------- 1. culori ---------- */
+
+html:root {
+  --ivory: oklch(97.6% 0.008 75);
+  --ivory-warm: oklch(95.2% 0.014 70);
+  --sand: oklch(92% 0.020 65);
+  --sand-deep: oklch(87% 0.024 60);
+
+  --ink: oklch(21% 0.030 18);
+  --plum: oklch(29% 0.085 18);
+  --plum-deep: oklch(18.5% 0.055 18);
+  --plum-lift: oklch(33% 0.090 18);
+  --plum-line: oklch(43% 0.075 18);
+
+  --muted: oklch(45% 0.020 30);
+  --olive: oklch(46% 0.045 25);
+  --clay: oklch(50% 0.120 25);
+  --clay-deep: oklch(43% 0.125 23);
+  --brand: oklch(39.2% 0.151 22.3);
+
+  --on-plum: oklch(95.5% 0.012 75);
+  --on-plum-dim: oklch(80% 0.022 60);
+
+  /* ---------- 2. fonturi ---------- */
+  --serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --sans: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+
+  /* ---------- 3. forme ---------- */
+  --r-pill: 999px;
+  --r-frame: 22px;
+  --r-soft: 14px;
+}
+
+/* Culorile scrise direct în celelalte fișiere: aceleași reguli, aceleași
+   opacități și poziții, doar nuanța schimbată în vișiniul închis. */
+
+/* hero: gradientul de peste imagine și fondul de sub text (theme-2026.css) */
+html .hero-media::after {
+  background: linear-gradient(180deg,
+    oklch(18.5% 0.055 18 / .50) 0%,
+    oklch(18.5% 0.055 18 / .12) 18%,
+    oklch(18.5% 0.055 18 / .28) 42%,
+    oklch(18.5% 0.055 18 / .88) 100%);
+}
+html .hero-in::before {
+  background: linear-gradient(180deg,
+    oklch(18.5% 0.055 18 / 0) 0px,
+    oklch(18.5% 0.055 18 / .78) 96px,
+    oklch(18.5% 0.055 18 / .86) 100%);
+}
+
+/* hero pe desktop (immersive.css) */
+@media (min-width: 980px) {
+  html .hero-media::after {
+    background: linear-gradient(180deg,
+      oklch(18.5% 0.055 18 / .50) 0px,
+      oklch(18.5% 0.055 18 / 0) 112px,
+      oklch(18.5% 0.055 18 / 0) 55%,
+      oklch(18.5% 0.055 18 / .60) 100%);
+  }
+  html .hero h1::before {
+    background:
+      linear-gradient(180deg,
+        oklch(18.5% 0.055 18 / 0) calc(36px + 1em),
+        oklch(18.5% 0.055 18) calc(132px + 1em)),
+      linear-gradient(90deg,
+        oklch(18.5% 0.055 18) calc(var(--gut) + 5.6em),
+        oklch(18.5% 0.055 18 / 0) calc(var(--gut) + 5.6em + 14vw));
+  }
+}
+
+/* hero-urile paginilor interne (theme-2026.css) */
+html .phero-media::after {
+  background: linear-gradient(180deg,
+    oklch(18.5% 0.055 18 / .45) 0%,
+    oklch(18.5% 0.055 18 / .18) 30%,
+    oklch(18.5% 0.055 18 / .84) 100%);
+}
+html .phero--editorial .phero-media::after {
+  background: linear-gradient(90deg,
+    oklch(18.5% 0.055 18 / .86) 0%,
+    oklch(18.5% 0.055 18 / .76) 65%,
+    oklch(18.5% 0.055 18 / .45) 100%);
+}
+
+/* umbra din spatele meniului, peste hero (mobile-fixes.css) */
+html .nav::before {
+  background: linear-gradient(180deg, oklch(18.5% 0.055 18 / .62), oklch(18.5% 0.055 18 / 0));
+}
+
+/* lightbox, pași, bara de jos, footer (index.css) */
+html .lb { background: oklch(18.5% 0.055 18 / .96); }
+html .step-n { color: oklch(52% 0.080 18); }
+html .mbar a { border-left-color: oklch(31% 0.050 18); }
+html .foot-top { border-bottom-color: oklch(31% 0.050 18); }
+
+/* Accentul e roșu închis, deci pe fondurile vișinii nu se distinge. Acolo
+   hoverul și focusul folosesc tonul deschis. Câmpurile, textele și logica
+   formularului sunt neatinse. */
+html .foot-col a:hover { color: var(--on-plum); }
+html .field input:hover, html .field select:hover, html .field textarea:hover { border-color: oklch(62% 0.060 18); }
+html .field input:focus, html .field select:focus, html .field textarea:focus { border-color: var(--sand); }
+html .field.bad input, html .field.bad select { border-color: var(--danger-light); }
+html .cal-day:hover, html .cal-slot:hover { box-shadow: inset 0 0 0 1px oklch(62% 0.060 18); }
+html .cal-day.on, html .cal-slot.on { box-shadow: none; }
+html .preview { background: oklch(14.5% 0.045 18); }
+
+/* ---------- 2. fonturi: potrivirea pe noile litere ----------
+   Cormorant e mai fin și mai mic la aceeași mărime decât Bodoni: titlurile
+   primesc o grosime în plus, ca să se citească peste video și pe telefon.
+   Mărimile, rândurile și spațierea existente rămân. */
+
+html .display, html .h2, html .h3, html .h4,
+html .manifest-state, html .item-name, html .card-name, html .dress-name,
+html .quote, html .state h3, html .sheet a, html .done strong { font-weight: 500; }
+html .step-n, html .cal-num { font-weight: 500; }
+
+/* Butoanele și etichetele iau aerul lui „ATELIER”: litere mai subțiri. */
+html .btn, html .chip, html .card-tag, html .cal-slot { font-weight: 500; }
+
+/* ---------- 3. forme moi ---------- */
+
+/* butoane, filtre, ore: rotunde */
+html .btn, html .chip, html .cal-slot { border-radius: var(--r-pill); }
+html .cal-day, html .price-box, html .callout, html .preview { border-radius: var(--r-soft); }
+
+/* rame de imagine. `isolation` ține colțurile rotunjite și când imaginea
+   dinăuntru e mișcată de parallax sau de zoomul de la hover. */
+html .card-frame, html .item-frame, html .gallery figure, html .strip figure, html .map {
+  border-radius: var(--r-frame);
+  isolation: isolate;
+}
+html .phero--new-collection .phero-media { border-radius: var(--r-frame); overflow: hidden; }
+html .lb img { border-radius: var(--r-soft); }
+
+/* eticheta de colecție nu mai e un dreptunghi lipit în colț */
+html .card-tag {
+  left: 10px; bottom: 10px; padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: oklch(97.6% 0.008 75 / .94);
+}
+
+/* bara de jos de pe telefon: plutitoare, rotundă, în loc de o bandă dreaptă */
+html .mbar {
+  left: 12px; right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  box-shadow: 0 10px 34px oklch(18.5% 0.055 18 / .32);
+}
+html .fab { box-shadow: 0 10px 34px oklch(18.5% 0.055 18 / .28); }
+
+/* ---------- 4. intro cu sigla ----------
+   Rulează în aceleași condiții ca până acum (clasa `fx-intro` pe <html>,
+   pusă de src/lib/immersive.ts: doar pe `/`, doar la prima vizită, niciodată
+   la reduced motion; `/?intro=1` îl forțează). Regulile de aici le înlocuiesc
+   pe cele din immersive.css prin specificitate; barele plum de acolo nu se
+   mai desenează.
+
+   Ce se vede:
+   0.0s  hero-ul e acoperit de un văl fildeș, culoarea etichetei
+   0.15s sigla vișinie se scrie de la stânga la dreapta (gata la 1.2s)
+   1.65s sigla și vălul se sting împreună (gata la 2.45s); dedesubt, cadrul
+         se îndepărtează lent, ca până acum
+   1.7s  eticheta urcă din mască; apoi, la câte 160ms, rândurile titlului,
+         paragraful și butoanele
+   2.1s  apare meniul; 2.4s bara de jos de pe mobil
+   3.4s  ultimul rând e la locul lui
+
+   Vălul și sigla sunt cele două pseudo-elemente ale hero-ului; după intro
+   rămân la opacitate 0 și nu prind clickuri. Sigla e fișierul
+   public/brand/fya-atelier.svg folosit ca mască peste o culoare plină:
+   forma vine din fișier, culoarea de aici. Fără suport pentru `mask`, sigla
+   nu se desenează deloc (altfel ar apărea un dreptunghi plin) și rămâne
+   doar vălul care se stinge. Se animă `opacity`; singurul `clip-path`
+   animat e scrierea siglei, pe un element mic, o secundă. */
+
+@keyframes fx-intro-veil {
+  0%, 62% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes fx-intro-logo {
+  0% { opacity: 1; clip-path: inset(-4% 100% -4% -4%); }
+  46% { opacity: 1; clip-path: inset(-4% -4% -4% -4%); }
+  65% { opacity: 1; clip-path: inset(-4% -4% -4% -4%); }
+  100% { opacity: 0; clip-path: inset(-4% -4% -4% -4%); }
+}
+
+html.fx-intro body .hero::before {
+  content: ""; position: absolute; inset: 0; height: auto; z-index: 3; pointer-events: none;
+  background: oklch(97.7% 0.007 80);
+  transform: none; will-change: opacity;
+  animation: fx-intro-veil 2.4s ease-in-out .05s both;
+}
+html.fx-intro body .hero::after { content: none; }
+@supports ((-webkit-mask-image: url("")) or (mask-image: url(""))) {
+  html.fx-intro body .hero::after {
+    content: ""; position: absolute; z-index: 4; pointer-events: none;
+    top: 50%; left: 50%; right: auto; bottom: auto;
+    width: min(58vw, 300px); height: auto; aspect-ratio: 716 / 670;
+    margin: calc(min(58vw, 300px) * -0.468) 0 0 calc(min(58vw, 300px) * -0.5);
+    transform: none; will-change: opacity;
+    background: var(--brand);
+    -webkit-mask: url("/brand/fya-atelier.svg") center / contain no-repeat;
+    mask: url("/brand/fya-atelier.svg") center / contain no-repeat;
+    animation: fx-intro-logo 2.3s cubic-bezier(.45, 0, .2, 1) .15s both;
+  }
+}
+
+html.fx-intro body .hero .line > span {
+  transition: transform 1.1s var(--e-out);
+  transition-delay: calc(1700ms + var(--i, 0) * 160ms);
+}
+html.fx-intro body .nav { animation: fx-intro-fade .9s ease-out 2.1s both; }
+html.fx-intro body .mbar, html.fx-intro body .fab { animation: fx-intro-fade .9s ease-out 2.4s both; }
+
+/* Preferința de reduced motion schimbată cu pagina deschisă. */
+@media (prefers-reduced-motion: reduce) {
+  html.fx-intro body .hero::before, html.fx-intro body .hero::after { content: none; }
+  html.fx-intro body .hero .line > span { transition-delay: 0s; }
+  html.fx-intro body .nav, html.fx-intro body .mbar, html.fx-intro body .fab { animation: none; }
+}
