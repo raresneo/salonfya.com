@@ -78,6 +78,26 @@ const Footer: React.FC = () => (
       </div>
     </div>
 
+    <div style={{ marginBlockEnd: 16 }}>
+      <a
+        href="https://reclamatiisal.anpc.ro/"
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ display: 'inline-block', maxWidth: '100%' }}
+      >
+        <img
+          src="https://www.anpc.ro/download/sal/SAL-PICTOGRAMA.png"
+          alt="ANPC: Soluționarea alternativă a litigiilor"
+          width={250}
+          height={50}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          style={{ display: 'block', width: 250, height: 50, maxWidth: '100%', objectFit: 'contain', objectPosition: 'left center' }}
+        />
+      </a>
+    </div>
+
     <div className="foot-bot">
       <span>
         &copy; {new Date().getFullYear()} Salon FYA · {SALON.addressFull}
